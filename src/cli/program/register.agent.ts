@@ -191,6 +191,19 @@ ${formatHelpExamples([
     });
 
   agents
+    .command("rename [from] [to]")
+    .description("Preview or apply an experimental offline agent ID migration")
+    .option("--dry-run", "Inspect configuration references without writing")
+    .option("--rollback <manifest>", "Request rollback of a migration")
+    .option("--json", "Output JSON instead of text", false)
+    .action(async (from, to, opts): Promise<void> => {
+      await runAgentsCommandAction(async () => {
+        const { agentsRenameCommand } = await import("../../commands/agents.commands.rename.js");
+        await agentsRenameCommand({ ...opts, from, to });
+      });
+    });
+
+  agents
     .command("delete <id>")
     .description("Delete an agent and prune workspace/state")
     .option("--force", "Skip confirmation", false)

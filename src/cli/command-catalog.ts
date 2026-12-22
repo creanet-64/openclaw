@@ -127,6 +127,7 @@ export const cliCommandCatalog: readonly CliCommandCatalogEntry[] = [
     policy: { configGuard: "skip", loadPlugins: "never" },
   },
   ...[
+    ["agents", "rename"],
     ["agents", "add"],
     ["agents", "team", "create"],
   ].map((commandPath): CliCommandCatalogEntry => ({

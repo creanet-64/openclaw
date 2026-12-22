@@ -104,6 +104,54 @@ openclaw agent --agent editorial-coordinator --message "Research this topic and 
 
 If any of the IDs exists, no agents are added. The coordinator can delegate only to the three specialists, and the specialists cannot delegate further. If no default agent is set, the coordinator becomes the default. See [Team preset](/concepts/multi-agent#team-preset).
 
+## `agents rename [from] [to]`
+
+Experimental offline migration for an isolated Linux SQLite profile. This changes an
+ID, not a display name. Stop the Gateway, disable automatic restarts and other
+writers, and make a verified backup of the entire profile before applying it.
+
+```bash
+openclaw agents rename writer editor --dry-run
+openclaw agents rename writer editor --json
+openclaw agents rename --rollback /absolute/path/to/manifest.json
+openclaw agents rename --rollback pending
+```
+
+The preview lists configuration references only. It does not open databases or
+guarantee that apply will succeed. Apply requires a private local state directory,
+a single JSON config and the standard agent database layout (schema 48).
+An explicit agentDir resolving to the managed location is supported. Workspaces
+can live outside the state directory and are not moved. A workspace inside the
+source or destination agent tree blocks the move. The command does not require
+a particular tool profile or disabled plugins, hooks or schedules. Keep the
+Gateway stopped and all other writers offline until verification finishes.
+Reserved and default agents
+are not migration targets. An existing Knowledge registry must have a ready
+private binding; shared or unresolved stores are not supported.
+
+The agent directory moves on the same filesystem. The workspace stays in place.
+Review external scripts, absolute paths and free text separately. Structured
+routing, delegation and scheduler references are updated; review changed job
+authorizations before enabling schedules. SQLite checkpoints precede rollback
+fingerprints. Busy databases and rollback journals require separate maintenance.
+Do not delete sidecars manually.
+
+For a version 1 clean-close receipt (`.seal`), the command checks its envelope,
+checksum and database file identity. A mismatch or nonempty WAL alongside a
+receipt stops migration. The original receipt moves into private recovery
+storage before its database is replaced. The new image has no inherited receipt:
+the runtime validates it normally and may issue a new receipt on clean shutdown.
+Rollback restores the original receipt only with its original database, after
+checking backups. A receipt is not a substitute for an independent backup.
+
+Keep the printed manifest and the adjacent private backups under
+`agent-renames/` confidential. Roll back in reverse order **before** restarting
+or writing new data. Changed files can prevent restoration. After an interrupted
+operation keep the Gateway stopped and run `--rollback pending` first. If the
+command refuses, keep all recovery material and restore from a verified backup
+rather than forcing the operation. Process interruption recovery is not a
+guarantee against power loss.
+
 ## `agents delete <id>`
 
 | Flag      | Description                                                |
